@@ -539,7 +539,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCartStore } from '@/stores/cart'
 import { useAuthStore } from '@/stores/auth'
-import { getStripe, createPaymentIntent, confirmPayment } from '@/utils/stripe'
+import { getStripe, createPaymentIntent, processPayment } from '@/utils/stripe'
 import { loadStripe } from '@stripe/stripe-js'
 
 const router = useRouter()
@@ -678,18 +678,52 @@ const placeOrder = async () => {
     // Get payment result
     let paymentResult = {}
     if (paymentMethod.value === 'card') {
-      // Process card payment
+      // Process real Stripe payment
       window.showToast('Processing payment...', 'info')
       
-      // Create payment intent (simulated for demo)
-      const paymentId = 'pi_demo_' + Date.now()
-      
-      // Simulate payment processing delay
-      await new Promise(resolve => setTimeout(resolve, 2000))
-      
-      // Payment successful
-      window.showToast('Payment successful!', 'success')
-      paymentResult = { paymentId }
+      try {
+        // Create payment intent
+        const clientSecret = await createPaymentIntent(cartStore.total, 'RWF')
+        
+        // Create payment method with Stripe Elements
+        const stripe = getStripe()
+        const { error, paymentMethod } = await stripe.createPaymentMethod({
+          type: 'card',
+          card: {
+            number: cardInfo.value.number.replace(/\s/g, ''),
+            exp_month: parseInt(cardInfo.value.expiry.split('/')[0]),
+            exp_year: parseInt('20' + cardInfo.value.expiry.split('/')[1]),
+            cvc: cardInfo.value.cvv,
+          },
+          billing_details: {
+            name: cardInfo.value.name,
+            email: shippingInfo.value.email,
+            address: {
+              line1: shippingInfo.value.address,
+              city: shippingInfo.value.city,
+              state: shippingInfo.value.province,
+              postal_code: shippingInfo.value.postalCode,
+              country: 'RW',
+            },
+          },
+        })
+
+        if (error) {
+          throw new Error(error.message)
+        }
+
+        // Process payment with your Stripe account
+        const result = await processPayment(cartStore.total, paymentMethod.id)
+        
+        if (result.success) {
+          window.showToast('Payment successful! Money added to your Stripe balance.', 'success')
+          paymentResult = { paymentId: result.paymentIntent.id }
+        } else {
+          throw new Error(result.message || 'Payment failed')
+        }
+      } catch (error) {
+        throw error
+      }
     }
     
     // Create order object

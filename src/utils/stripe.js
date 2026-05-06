@@ -14,8 +14,7 @@ export const getStripe = () => {
 
 export const createPaymentIntent = async (amount, currency = 'RWF') => {
   try {
-    // This would normally call your backend API
-    // For now, we'll create a mock payment intent
+    // Call backend API to create payment intent
     const response = await fetch('/api/create-payment-intent', {
       method: 'POST',
       headers: {
@@ -35,6 +34,32 @@ export const createPaymentIntent = async (amount, currency = 'RWF') => {
     return clientSecret
   } catch (error) {
     console.error('Error creating payment intent:', error)
+    throw error
+  }
+}
+
+export const processPayment = async (amount, paymentMethodId, currency = 'RWF') => {
+  try {
+    // Call backend API to process payment
+    const response = await fetch('/api/process-payment', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        amount: amount,
+        currency: currency,
+        paymentMethodId: paymentMethodId,
+      }),
+    })
+
+    if (!response.ok) {
+      throw new Error('Failed to process payment')
+    }
+
+    return await response.json()
+  } catch (error) {
+    console.error('Error processing payment:', error)
     throw error
   }
 }
