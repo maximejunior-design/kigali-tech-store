@@ -1,2 +1,0 @@
-import{V as e,l as t,p as n,x as r}from"./runtime-core.esm-bundler-DVtL6RxT.js";import{s as i}from"./index-DZ-fWUsw.js";var a={class:`min-h-screen`},o={__name:`ProductsLayout`,setup(o){return(o,s)=>(r(),t(`div`,a,[n(e(i))]))}};export{o as default};
-//# sourceMappingURL=ProductsLayout-BBomYVtA.js.map
