@@ -1,0 +1,1 @@
+{"version":3,"file":"ProductsLayout-BBomYVtA.js","names":[],"sources":["../../src/views/ProductsLayout.vue"],"sourcesContent":["<template>\n  <div class=\"min-h-screen\">\n    <RouterView />\n  </div>\n</template>\n\n<script setup>\nimport { RouterView } from 'vue-router'\n</script>\n"],"mappings":"2MACE,EAEM,MAFN,EAEM,CADJ,EAAc,EAAA,EAAA,CAAA,CAAA,CAAA"}
